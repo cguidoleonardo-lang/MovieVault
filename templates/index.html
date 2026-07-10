@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieVault - Tu Bóveda Personal de Películas</title>
+    <!-- Enlace al archivo CSS externo -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 MovieVault</h1>
+            <p>Guarda, califica y organiza tus películas favoritas de forma sencilla</p>
+        </header>
+
+        <div class="layout">
+            <!-- Sección Izquierda: Formulario de Registro -->
+            <aside class="card-form">
+                <h2>Añadir Película</h2>
+                <form action="{{ url_for('index') }}" method="POST">
+                    <div class="form-group">
+                        <label for="title">Título</label>
+                        <input type="text" id="title" name="title" class="form-control" placeholder="Ej. El Origen" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="director">Director</label>
+                        <input type="text" id="director" name="director" class="form-control" placeholder="Ej. Christopher Nolan" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="year">Año de Estreno</label>
+                        <input type="number" id="year" name="year" class="form-control" min="1888" max="2100" placeholder="Ej. 2010" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rating">Calificación</label>
+                        <select id="rating" name="rating" class="form-control" required>
+                            <option value="" disabled selected>Selecciona una puntuación</option>
+                            <option value="5">★★★★★ (Excelente)</option>
+                            <option value="4">★★★★☆ (Muy Buena)</option>
+                            <option value="3">★★★☆☆ (Buena)</option>
+                            <option value="2">★★☆☆☆ (Regular)</option>
+                            <option value="1">★☆☆☆☆ (Mala)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="review">Reseña o Comentario</label>
+                        <textarea id="review" name="review" class="form-control" rows="4" placeholder="¿Qué te pareció la película?..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn">Guardar en la Bóveda</button>
+                </form>
+            </aside>
+
+            <!-- Sección Derecha: Lista de Películas Guardadas -->
+            <main>
+                <h2>Películas en la Bóveda</h2>
+                
+                <!-- Comprobación con Jinja de si hay películas en la lista -->
+                {% if movies %}
+                    <div class="movies-grid">
+                        <!-- BUCLE 1: Recorrer cada película de la base de datos -->
+                        {% for movie in movies %}
+                            <article class="movie-card">
+                                <div>
+                                    <div class="movie-header">
+                                        <h3 class="movie-title">{{ movie.title }}</h3>
+                                        <!-- BUCLE 2: Generar estrellas doradas (puntuación) -->
+                                        <div class="stars">
+                                            {% for _ in range(movie.rating) %}★{% endfor %}{% for _ in range(5 - movie.rating) %}☆{% endfor %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="movie-meta">
+                                        <span><strong>Director:</strong> {{ movie.director }}</span> | 
+                                        <span><strong>Año:</strong> {{ movie.year }}</span>
+                                    </div>
+
+                                    <p class="movie-review">
+                                        "{{ movie.review }}"
+                                    </p>
+                                </div>
+
+                                <!-- Formulario seguro para eliminar la película -->
+                                <form action="{{ url_for('delete_movie', movie_id=movie.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('¿Estás seguro de que quieres eliminar esta película?');">
+                                        Eliminar
+                                    </button>
+                                </form>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <!-- Bloque por si la base de datos está vacía -->
+                    <div class="no-movies">
+                        <p>Aún no hay películas guardadas en tu bóveda. ¡Añade la primera usando el formulario!</p>
+                    </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>
